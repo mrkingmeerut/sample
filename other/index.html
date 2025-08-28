@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Admin Portal</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 900px;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input[type="text"], input[type="password"], select, input[type="file"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            background-color: #3498db;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        hr {
+            border: 0;
+            height: 1px;
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+            margin: 30px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #ecf0f1;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .status-present { background-color: #27ae60; color: white; padding: 5px 10px; border-radius: 12px; font-weight: bold; }
+        .status-absent { background-color: #e74c3c; color: white; padding: 5px 10px; border-radius: 12px; font-weight: bold; }
+        .status-leave { background-color: #f39c12; color: white; padding: 5px 10px; border-radius: 12px; font-weight: bold; }
+        .status-half-day { background-color: #3498db; color: white; padding: 5px 10px; border-radius: 12px; font-weight: bold; }
+
+        #admin-portal-content {
+            display: none; /* Initially hide the main portal content */
+        }
+        .charts-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .chart-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        /* New CSS for custom modal */
+        #modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none; /* Initially hidden */
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+        }
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .modal-buttons button {
+            padding: 10px 20px;
+        }
+
+        /* New CSS for the edit modal */
+        #edit-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        .edit-modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease-out;
+        }
+        .edit-modal-content h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="login-container">
+        <h1>Admin Login</h1>
+        <form id="login-form">
+            <label for="login-email">Email:</label>
+            <input type="text" id="login-email" required placeholder="admin@example.com">
+            
+            <label for="login-password">Password:</label>
+            <input type="password" id="login-password" required placeholder="password">
+
+            <button type="submit">Login</button>
+        </form>
+        <p id="error-message" style="color: red; text-align: center; margin-top: 10px;"></p>
+    </div>
+
+    <div class="container" id="admin-portal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>sarkari portal</h1>
+            <button id="logout-button">Logout</button>
+        </div>
+
+        <section id="add-employee">
+            <h2 id="form-title">Add New Employee</h2>
+            <form id="employee-form">
+                <label for="employee-id">Employee ID:</label>
+                <input type="text" id="employee-id" required placeholder="e.g., 14027">
+                
+                <label for="employee-name">Name:</label>
+                <input type="text" id="employee-name" required placeholder="e.g., Medhavi">
+                
+                <label for="mobile-no">Mobile No:</label>
+                <input type="text" id="mobile-no" placeholder="e.g., 8938817086">
+                
+                <label for="department">Department:</label>
+                <input type="text" id="department" placeholder="e.g., Education">
+                
+                <label for="give-data">GIVE DATA:</label>
+                <input type="text" id="give-data" placeholder="e.g., 3000-3500">
+                
+                <label for="complete-upto">COMPLETE UPTO:</label>
+                <input type="text" id="complete-upto" placeholder="e.g., 3125">
+
+                <div class="action-buttons">
+                    <button type="submit" id="add-update-btn">Add Employee</button>
+                    <button type="button" id="cancel-edit-btn" style="display: none;">Cancel</button>
+                </div>
+            </form>
+            <p id="form-message" style="color: green; text-align: center; margin-top: 10px;"></p>
+        </section>
+
+        <hr>
+
+        <section id="csv-upload">
+            <h2>Upload Employees from CSV</h2>
+            <form id="csv-form">
+                <label for="csv-file">Select CSV File:</label>
+                <input type="file" id="csv-file" accept=".csv" required>
+                <button type="submit">Upload & Save to Firebase</button>
+            </form>
+            <p id="csv-status" style="margin-top: 10px;"></p>
+        </section>
+
+        <hr>
+
+        <section id="log-attendance">
+            <h2>Log Today's Attendance (<span id="current-date"></span>)</h2>
+            <form id="attendance-form">
+                <label for="attendance-emp-id">Employee ID:</label>
+                <input type="text" id="attendance-emp-id" required placeholder="Enter Employee ID">
+
+                <label for="attendance-status">Status:</label>
+                <select id="attendance-status">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Leave">Leave</option>
+                    <option value="Half-day">Half-day</option>
+                </select>
+
+                <button type="submit">Log Attendance</button>
+            </form>
+            <p id="attendance-message" style="color: green; text-align: center; margin-top: 10px;"></p>
+        </section>
+
+        <hr>
+        
+        <section id="data-graphs">
+            <h2>Data Visualizations</h2>
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Total Data Completed</h3>
+                    <div style="font-size: 2em; font-weight: bold; text-align: center; margin-top: 20px;" id="total-completion">0</div>
+                </div>
+                <div class="chart-card">
+                    <h3>Employees by Department</h3>
+                    <canvas id="department-chart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Today's Attendance Status</h3>
+                    <canvas id="attendance-chart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Data Completed by Employee</h3>
+                    <canvas id="completion-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <section id="employee-list">
+            <h2>Employee List & Today's Status</h2>
+            <table id="employees-table">
+                <thead>
+                    <tr>
+                        <th>Emp. ID</th>
+                        <th>Name</th>
+                        <th>Mobile No</th>
+                        <th>Department</th>
+                        <th>GIVE DATA</th>
+                        <th>COMPLETE UPTO</th>
+                        <th id="attendance-column-header">Status Today</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Employee data will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <!-- Custom Modal for Delete Confirmation -->
+    <div id="modal-overlay">
+        <div class="modal-content">
+            <p id="modal-text"></p>
+            <div class="modal-buttons">
+                <button id="modal-confirm-btn">Yes, Delete</button>
+                <button id="modal-cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Custom Modal for Edit -->
+    <div id="edit-modal-overlay">
+        <div class="edit-modal-content">
+            <h3>Edit Employee</h3>
+            <form id="edit-employee-form">
+                <label for="edit-employee-id">Employee ID:</label>
+                <input type="text" id="edit-employee-id" required disabled>
+                
+                <label for="edit-employee-name">Name:</label>
+                <input type="text" id="edit-employee-name" required>
+                
+                <label for="edit-mobile-no">Mobile No:</label>
+                <input type="text" id="edit-mobile-no">
+                
+                <label for="edit-department">Department:</label>
+                <input type="text" id="edit-department">
+                
+                <label for="edit-give-data">GIVE DATA:</label>
+                <input type="text" id="edit-give-data">
+                
+                <label for="edit-complete-upto">COMPLETE UPTO:</label>
+                <input type="text" id="edit-complete-upto">
+                
+                <div class="modal-buttons">
+                    <button type="submit" id="edit-modal-update-btn">Update Employee</button>
+                    <button type="button" id="edit-modal-cancel-btn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+        import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+    
+        // Add Chart.js library for visualizations
+        const chartJsScript = document.createElement('script');
+        chartJsScript.src = "https://cdn.jsdelivr.net/npm/chart.js";
+        document.head.appendChild(chartJsScript);
+
+        // YOUR FIREBASE CONFIGURATION
+        const firebaseConfig = {
+            apiKey: "AIzaSyAoDTwP8A11ixwf9dp2SbOZA2CoU_76C8k",
+            authDomain: "login-70b04.firebaseapp.com",
+            databaseURL: "https://login-70b04-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "login-70b04",
+            storageBucket: "login-70b04.firebasestorage.app",
+            messagingSenderId: "510508834769",
+            appId: "1:510508834769:web:ba56100b034f3f80578af0",
+            measurementId: "G-8B5FG0TRV1"
+        };
+    
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const auth = getAuth(app);
+        
+        // Global variables to hold chart instances so we can destroy them later
+        let departmentChart = null;
+        let attendanceChart = null;
+        let completionChart = null;
+        // Global variable to hold the ID of the employee to be deleted
+        let empIdToDelete = null;
+    
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('login-form');
+            const loginContainer = document.getElementById('login-container');
+            const portalContent = document.getElementById('admin-portal-content');
+            const logoutButton = document.getElementById('logout-button');
+            const errorMessage = document.getElementById('error-message');
+            
+            const employeeForm = document.getElementById('employee-form');
+            const formTitle = document.getElementById('form-title');
+            const addUpdateBtn = document.getElementById('add-update-btn');
+            const cancelEditBtn = document.getElementById('cancel-edit-btn');
+            const empIdInput = document.getElementById('employee-id');
+            const formMessage = document.getElementById('form-message');
+
+            const attendanceForm = document.getElementById('attendance-form');
+            const attendanceMessage = document.getElementById('attendance-message');
+            const csvForm = document.getElementById('csv-form');
+            const csvStatus = document.getElementById('csv-status');
+            const employeesTableBody = document.querySelector('#employees-table tbody');
+            const currentDateEl = document.getElementById('current-date');
+            const attendanceHeader = document.getElementById('attendance-column-header');
+            
+            // New element for total completion
+            const totalCompletionEl = document.getElementById('total-completion');
+
+            // Modal elements
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalText = document.getElementById('modal-text');
+            const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+            const modalCancelBtn = document.getElementById('modal-cancel-btn');
+
+            // New Edit Modal elements
+            const editModalOverlay = document.getElementById('edit-modal-overlay');
+            const editEmployeeForm = document.getElementById('edit-employee-form');
+            const editEmpIdInput = document.getElementById('edit-employee-id');
+            const editNameInput = document.getElementById('edit-employee-name');
+            const editMobileNoInput = document.getElementById('edit-mobile-no');
+            const editDepartmentInput = document.getElementById('edit-department');
+            const editGiveDataInput = document.getElementById('edit-give-data');
+            const editCompleteUptoInput = document.getElementById('edit-complete-upto');
+            const editModalCancelBtn = document.getElementById('edit-modal-cancel-btn');
+            const editFormMessage = document.getElementById('form-message'); // Reusing this message element
+
+            const today = new Date().toISOString().slice(0, 10);
+            currentDateEl.textContent = today;
+            attendanceHeader.textContent = `Status (${today})`;
+    
+            // --- Authentication Handlers ---
+    
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    // User is signed in, show the admin portal
+                    loginContainer.style.display = 'none';
+                    portalContent.style.display = 'block';
+                    errorMessage.textContent = '';
+                    setupDataListeners(user.uid);
+                } else {
+                    // User is signed out, show the login form
+                    loginContainer.style.display = 'block';
+                    portalContent.style.display = 'none';
+                }
+            });
+            
+            function setupDataListeners(userId) {
+                // Listen for changes in the Firebase database and update the table and charts
+                onValue(ref(database, `users/${userId}/employees`), (snapshot) => {
+                    employeesTableBody.innerHTML = '';
+                    
+                    const departmentCounts = {};
+                    const attendanceCounts = {
+                        'Present': 0,
+                        'Absent': 0,
+                        'Leave': 0,
+                        'Half-day': 0,
+                        'N/A': 0
+                    };
+                    const completionData = {};
+                    let totalCompletion = 0; // New variable for total
+
+                    if (snapshot.exists()) {
+                        const employees = snapshot.val();
+                        // This allows the editEmployee function to access the current data
+                        window.employeesData = employees;
+                        
+                        Object.keys(employees).forEach((empId) => {
+                            const employeeData = employees[empId];
+                            const attendanceStatus = employeeData.attendance && employeeData.attendance[today] ? employeeData.attendance[today] : 'N/A';
+                            
+                            // Update department counts for chart
+                            const department = employeeData.department || 'Unassigned';
+                            departmentCounts[department] = (departmentCounts[department] || 0) + 1;
+
+                            // Update attendance counts for chart
+                            attendanceCounts[attendanceStatus] = (attendanceCounts[attendanceStatus] || 0) + 1;
+                            
+                            // Update completion data for chart and total
+                            const completedValue = parseFloat(employeeData.completeUpto) || 0;
+                            const employeeName = employeeData.name || empId;
+                            completionData[employeeName] = completedValue;
+                            totalCompletion += completedValue; // Add to total
+
+                            const row = employeesTableBody.insertRow();
+                            
+                            row.innerHTML = `
+                                <td>${empId}</td>
+                                <td>${employeeData.name || 'N/A'}</td>
+                                <td>${employeeData.mobileNo || 'N/A'}</td>
+                                <td>${employeeData.department || 'N/A'}</td>
+                                <td>${employeeData.giveData || 'N/A'}</td>
+                                <td>${employeeData.completeUpto || 'N/A'}</td>
+                                <td><span class="status-${attendanceStatus.replace(/ /g, '-').toLowerCase()}">${attendanceStatus}</span></td>
+                                <td class="action-buttons">
+                                    <button onclick="editEmployee('${empId}')">Edit</button>
+                                    <button onclick="showDeleteModal('${empId}')">Delete</button>
+                                </td>
+                            `;
+                        });
+                    }
+                    
+                    // Update the total completion display
+                    totalCompletionEl.textContent = totalCompletion.toFixed(2);
+                    
+                    // Render charts
+                    renderCharts(departmentCounts, attendanceCounts, completionData);
+                });
+            }
+            
+            function renderCharts(departmentData, attendanceData, completionData) {
+                if (departmentChart) departmentChart.destroy();
+                if (attendanceChart) attendanceChart.destroy();
+                if (completionChart) completionChart.destroy();
+                
+                const departmentCtx = document.getElementById('department-chart').getContext('2d');
+                departmentChart = new Chart(departmentCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(departmentData),
+                        datasets: [{
+                            label: 'Number of Employees',
+                            data: Object.values(departmentData),
+                            backgroundColor: [
+                                'rgba(52, 152, 219, 0.8)', 'rgba(231, 76, 60, 0.8)', 'rgba(46, 204, 113, 0.8)',
+                                'rgba(241, 196, 15, 0.8)', 'rgba(155, 89, 182, 0.8)',
+                            ],
+                            borderColor: [
+                                'rgba(52, 152, 219, 1)', 'rgba(231, 76, 60, 1)', 'rgba(46, 204, 113, 1)',
+                                'rgba(241, 196, 15, 1)', 'rgba(155, 89, 182, 1)',
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                });
+
+                const attendanceCtx = document.getElementById('attendance-chart').getContext('2d');
+                attendanceChart = new Chart(attendanceCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(attendanceData),
+                        datasets: [{
+                            label: 'Today\'s Attendance',
+                            data: Object.values(attendanceData),
+                            backgroundColor: [
+                                'rgba(46, 204, 113, 0.8)', 'rgba(231, 76, 60, 0.8)', 'rgba(243, 156, 18, 0.8)',
+                                'rgba(52, 152, 219, 0.8)', 'rgba(149, 165, 166, 0.8)',
+                            ],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+
+                const completionCtx = document.getElementById('completion-chart').getContext('2d');
+                completionChart = new Chart(completionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(completionData),
+                        datasets: [{
+                            label: 'Data Completed',
+                            data: Object.values(completionData),
+                            backgroundColor: 'rgba(52, 219, 189, 0.8)',
+                            borderColor: 'rgba(52, 219, 189, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                });
+            }
+    
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+    
+                signInWithEmailAndPassword(auth, email, password)
+                    .then(() => { console.log("Logged in successfully!"); })
+                    .catch((error) => {
+                        errorMessage.textContent = `Error: ${error.message}`;
+                        console.error("Login error: ", error.code, error.message);
+                    });
+            });
+    
+            logoutButton.addEventListener('click', () => {
+                signOut(auth).then(() => { console.log("Logged out successfully!"); }).catch((error) => {
+                    console.error("Logout error: ", error);
+                });
+            });
+    
+            // --- Portal Data Handlers ---
+            
+            employeeForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const name = document.getElementById('employee-name').value.trim();
+                const mobileNo = document.getElementById('mobile-no').value.trim();
+                const department = document.getElementById('department').value.trim();
+                const giveData = document.getElementById('give-data').value.trim();
+                const completeUpto = document.getElementById('complete-upto').value.trim();
+                const userId = auth.currentUser.uid;
+                
+                // Add a new employee
+                const empId = empIdInput.value.trim();
+                if (empId && name) {
+                    set(ref(database, `users/${userId}/employees/${empId}`), {
+                        name: name,
+                        mobileNo: mobileNo,
+                        department: department,
+                        giveData: giveData,
+                        completeUpto: completeUpto
+                    }).then(() => {
+                        formMessage.textContent = "Employee added successfully!";
+                        employeeForm.reset();
+                    }).catch((error) => {
+                        formMessage.textContent = "Error adding employee: " + error.message;
+                        console.error("Error adding employee: ", error);
+                    });
+                }
+            });
+
+            // Function to populate the new edit modal and display it
+            window.editEmployee = function(empId) {
+                editFormMessage.textContent = '';
+                if (!auth.currentUser || !window.employeesData || !window.employeesData[empId]) {
+                    editFormMessage.textContent = "Employee data not found or not logged in.";
+                    return;
+                }
+                const employeeData = window.employeesData[empId];
+                
+                editEmpIdInput.value = empId;
+                editNameInput.value = employeeData.name || '';
+                editMobileNoInput.value = employeeData.mobileNo || '';
+                editDepartmentInput.value = employeeData.department || '';
+                editGiveDataInput.value = employeeData.giveData || '';
+                editCompleteUptoInput.value = employeeData.completeUpto || '';
+
+                editModalOverlay.style.display = 'flex';
+            };
+
+            // Handle edit form submission
+            editEmployeeForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const empId = editEmpIdInput.value.trim();
+                const name = editNameInput.value.trim();
+                const mobileNo = editMobileNoInput.value.trim();
+                const department = editDepartmentInput.value.trim();
+                const giveData = editGiveDataInput.value.trim();
+                const completeUpto = editCompleteUptoInput.value.trim();
+                const userId = auth.currentUser.uid;
+
+                if (empId && name) {
+                    const updates = {};
+                    updates[`users/${userId}/employees/${empId}/name`] = name;
+                    updates[`users/${userId}/employees/${empId}/mobileNo`] = mobileNo;
+                    updates[`users/${userId}/employees/${empId}/department`] = department;
+                    updates[`users/${userId}/employees/${empId}/giveData`] = giveData;
+                    updates[`users/${userId}/employees/${empId}/completeUpto`] = completeUpto;
+
+                    update(ref(database), updates).then(() => {
+                        editFormMessage.textContent = "Employee updated successfully!";
+                        editModalOverlay.style.display = 'none';
+                    }).catch((error) => {
+                        editFormMessage.textContent = "Error updating employee: " + error.message;
+                        console.error("Error updating employee: ", error);
+                    });
+                }
+            });
+
+            // Handle Cancel button on edit modal
+            editModalCancelBtn.addEventListener('click', () => {
+                editModalOverlay.style.display = 'none';
+                editEmployeeForm.reset();
+            });
+
+
+            // New functions for the custom modal
+            window.showDeleteModal = function(empId) {
+                if (!auth.currentUser) {
+                    formMessage.textContent = "Please log in to delete employees.";
+                    return;
+                }
+                empIdToDelete = empId;
+                modalText.textContent = `Are you sure you want to delete employee ${empId}? This action cannot be undone.`;
+                modalOverlay.style.display = 'flex';
+            };
+
+            modalConfirmBtn.addEventListener('click', () => {
+                deleteEmployee(empIdToDelete);
+                modalOverlay.style.display = 'none';
+            });
+
+            modalCancelBtn.addEventListener('click', () => {
+                modalOverlay.style.display = 'none';
+                empIdToDelete = null;
+            });
+            
+            // Handle CSV upload and data push
+            csvForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const file = document.getElementById('csv-file').files[0];
+                if (!file) {
+                    csvStatus.textContent = "Please select a file to upload.";
+                    return;
+                }
+                if (!auth.currentUser) {
+                    csvStatus.textContent = "Please log in to upload data.";
+                    return;
+                }
+
+                csvStatus.textContent = "Uploading and parsing CSV...";
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const csvText = event.target.result;
+                    const lines = csvText.split('\r\n').filter(line => line.trim() !== '');
+                    
+                    if (lines.length < 2) {
+                        csvStatus.textContent = "CSV file is empty or has no data rows.";
+                        return;
+                    }
+
+                    const headers = lines[0].split(',').map(h => h.trim());
+                    const employeesToUpload = {};
+                    let uploadCount = 0;
+                    const userId = auth.currentUser.uid;
+
+                    for (let i = 1; i < lines.length; i++) {
+                        const values = lines[i].split(',');
+                        if (values.length > 1) { // Ensure row is not empty
+                            const empId = values[1].trim();
+                            const name = values[2].trim();
+                            const mobileNo = values[3].trim();
+                            const department = values[4].trim();
+                            const giveData = values[5].trim();
+                            const completeUpto = values[6].trim();
+
+                            if (empId && name) {
+                                employeesToUpload[`users/${userId}/employees/${empId}`] = {
+                                    name: name,
+                                    mobileNo: mobileNo,
+                                    department: department,
+                                    giveData: giveData,
+                                    completeUpto: completeUpto
+                                };
+                                uploadCount++;
+                            }
+                        }
+                    }
+                    if (uploadCount > 0) {
+                        update(ref(database), employeesToUpload)
+                            .then(() => {
+                                csvStatus.textContent = `Successfully uploaded ${uploadCount} employees!`;
+                                csvForm.reset();
+                            })
+                            .catch((error) => {
+                                csvStatus.textContent = "Error uploading data: " + error.message;
+                                console.error("Error uploading data: ", error);
+                            });
+                    } else {
+                        csvStatus.textContent = "No valid employee data found in the CSV.";
+                    }
+                };
+                reader.onerror = function(error) {
+                    csvStatus.textContent = "Error reading file: " + error.message;
+                    console.error("Error reading file:", error);
+                };
+                reader.readAsText(file);
+            });
+    
+            // Handle form submission to log daily attendance
+            attendanceForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const empId = document.getElementById('attendance-emp-id').value.trim();
+                const status = document.getElementById('attendance-status').value;
+    
+                if (auth.currentUser && empId) {
+                    const userId = auth.currentUser.uid;
+                    set(ref(database, `users/${userId}/employees/${empId}/attendance/${today}`), status)
+                    .then(() => {
+                        attendanceMessage.textContent = "Attendance logged successfully!";
+                        attendanceForm.reset();
+                    }).catch((error) => {
+                        attendanceMessage.textContent = "Error logging attendance: " + error.message;
+                        console.error("Error logging attendance: ", error);
+                    });
+                }
+            });
+            
+            // Function to delete an employee from Firebase
+            function deleteEmployee(empId) {
+                const userId = auth.currentUser.uid;
+                remove(ref(database, `users/${userId}/employees/${empId}`)).then(() => {
+                    console.log("Employee deleted successfully!");
+                    formMessage.textContent = `Employee ${empId} deleted successfully!`;
+                }).catch((error) => {
+                    console.error("Error removing employee: ", error);
+                    formMessage.textContent = "Error deleting employee: " + error.message;
+                });
+            };
+        });
+    </script>
+</body>
+</html>
